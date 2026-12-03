@@ -1,0 +1,38 @@
+exp 7 
+
+import matplotlib.pyplot as plt
+from sklearn.manifold import TSNE
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+# Dataset
+texts = [
+    "the movie was great and wonderful",
+    "i loved this brilliant movie",
+    "amazing and enjoyable film",
+    "fantastic movie and great acting",
+    "the movie was terrible and boring",
+    "i hated this awful film",
+    "dull and disappointing movie",
+    "poor acting and weak story",
+    "the team won the football match",
+    "the player scored a goal",
+    "the cricket match ended in a draw",
+    "the coach praised the team"
+]
+
+labels = ['positive']*4 + ['negative']*4 + ['sports']*4
+
+# Convert text into TF-IDF vectors
+X = TfidfVectorizer(stop_words='english').fit_transform(texts).toarray()
+
+# Apply t-SNE
+X_2d = TSNE(n_components=2, perplexity=5, random_state=42, init='random').fit_transform(X)
+
+# Plot the result
+for label in set(labels):
+    i = [j for j in range(len(labels)) if labels[j] == label]
+    plt.scatter(X_2d[i, 0], X_2d[i, 1], label=label)
+
+plt.legend()
+plt.title("t-SNE Visualization")
+plt.show()
