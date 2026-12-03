@@ -1,0 +1,35 @@
+exp 1
+
+
+import nltk
+import string
+from nltk.tokenize import word_tokenize, sent_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer
+
+nltk.download('punkt')
+nltk.download('punkt_tab')
+nltk.download('stopwords')
+
+text = "The cat is playing in the garden. The dogs are running!"
+
+# Tokenization
+print("Sentences:", sent_tokenize(text))
+tokens = word_tokenize(text)
+print("Words:", tokens)
+
+# Remove punctuation
+words = [w for w in tokens if w not in string.punctuation]
+
+# Lowercase
+words = [w.lower() for w in words]
+
+# Remove stopwords
+stop_words = stopwords.words('english')
+filtered = [w for w in words if w not in stop_words]
+print("Cleaned text:", filtered)
+
+# Stemming
+ps = PorterStemmer()
+stemmed = [ps.stem(w) for w in filtered]
+print("Stemmed words:", stemmed)
