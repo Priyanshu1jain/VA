@@ -1,0 +1,40 @@
+exp 11
+
+
+import re
+import numpy as np
+
+# Preprocessing
+text = """Natural language processing is a subfield of linguistics,
+computer science and artificial intelligence."""
+
+words = re.sub(r'[^a-z\s]', '', text.lower()).split()
+
+# Create vocabulary
+vocab = list(set(words))
+word_id = {w: i for i, w in enumerate(vocab)}
+
+# Create co-occurrence matrix
+matrix = np.zeros((len(vocab), len(vocab)))
+
+for i, word in enumerate(words):
+    for j in range(max(0, i-2), min(len(words), i+3)):
+        if i != j:
+            matrix[word_id[word], word_id[words[j]]] += 1
+
+# Initialize word vectors
+vectors = np.random.uniform(-0.1, 0.1, (len(vocab), 50))
+
+# Train simplified GloVe
+for epoch in range(100):
+    for i in range(len(vocab)):
+        for j in range(len(vocab)):
+            if matrix[i, j] > 0:
+                target = np.log(matrix[i, j] + 1)
+                error = np.dot(vectors[i], vectors[j]) - target
+                grad = error * vectors[j]
+                vectors[i] -= 0.01 * grad
+
+# Display word vectors
+for i in range(min(5, len(vocab))):
+    print(vocab[i], vectors[i])
