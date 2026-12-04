@@ -1,0 +1,33 @@
+exp 8
+
+
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk import bigrams
+from collections import defaultdict, Counter
+
+nltk.download('punkt_tab')
+
+# Corpus
+text = """Natural language processing is fun.
+Natural language understanding is important.
+Language processing helps computers learn."""
+
+# Preprocessing
+words = [w for w in word_tokenize(text.lower()) if w.isalpha()]
+
+# Build bigram model
+model = defaultdict(Counter)
+
+for w1, w2 in bigrams(words):
+    model[w1][w2] += 1
+
+# Predict next words
+def predict_next(word):
+    if word not in model:
+        return []
+    return [w for w, count in model[word].most_common(2)]
+
+# Test
+for word in ['natural', 'language']:
+    print(word, ":", predict_next(word))
