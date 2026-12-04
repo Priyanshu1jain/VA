@@ -1,0 +1,63 @@
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+# Input text
+text = """the quick brown fox jumps over the lazy dog
+the dog barks and the fox runs away"""
+
+words = text.split()
+
+# Create vocabulary
+vocab = sorted(set(words))
+word_to_ix = {w: i for i, w in enumerate(vocab)}
+vocab_size = len(vocab)
+
+# Create context and target pairs
+window = 2
+data = []
+
+for i in range(window, len(words) - window):
+    context = [words[i-2], words[i-1], words[i+1], words[i+2]]
+    target = words[i]
+    data.append((context, target))
+
+# Define CBOW model
+class CBOW(nn.Module):
+    def __init__(self, vocab_size, embedding_dim):
+        super().__init__()
+        self.embeddings = nn.Embedding(vocab_size, embedding_dim)
+        self.linear = nn.Linear(embedding_dim, vocab_size)
+
+    def forward(self, inputs):
+        embeds = self.embeddings(inputs).mean(dim=0)
+        return self.linear(embeds).unsqueeze(0)
+
+model = CBOW(vocab_size, 10)
+
+loss_fn = nn.CrossEntropyLoss()
+optimizer = optim.SGD(model.parameters(), lr=0.01)
+
+# Train model
+for epoch in range(100):
+    total_loss = 0
+
+    for context, target in data:
+        context_idx = torch.tensor([word_to_ix[w] for w in context])
+        target_idx = torch.tensor([word_to_ix[target]])
+
+        optimizer.zero_grad()
+        output = model(context_idx)
+        loss = loss_fn(output, target_idx)
+        loss.backward()
+        optimizer.step()
+
+        total_loss += loss.item()
+
+    if (epoch + 1) % 10 == 0:
+        print("Epoch:", epoch + 1, "Loss:", total_loss)
+
+# Display word embedding
+word = "fox"
+embedding = model.embeddings(torch.tensor([word_to_ix[word]]))
+print("Embedding:", embedding.detach().numpy()[0])
